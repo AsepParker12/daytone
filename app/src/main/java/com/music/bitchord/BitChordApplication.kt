@@ -344,7 +344,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
          * picker can still set an explicit language afterwards, including
          * back to System default.
          */
-        private fun followSystemLocaleOnce(this) {
+        private fun followSystemLocaleOnce(context: android.content.Context) {
             runCatching {
                 val prefs = context.getSharedPreferences("daytone_prefs", android.content.Context.MODE_PRIVATE)
                 if (prefs.getBoolean("locale_follow_system_v1", false)) return
