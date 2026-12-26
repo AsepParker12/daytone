@@ -136,7 +136,7 @@ enum class AppFont { DEFAULT, LEGACY }
 
 /**
  * The family the theme's accent roles (primary, secondary, tertiary and their
- * containers) are drawn from. [AURORA] is SONARA's violet-into-cyan identity,
+ * containers) are drawn from. [AURORA] is daytone's violet-into-cyan identity,
  * the exact schemes the app shipped with; the others swap only those accent
  * roles — backgrounds and surfaces keep the Aurora-tinted neutrals either
  * way. Persisted by name, like [AppFont].
@@ -488,8 +488,6 @@ object AppSettings {
     /** Home's Top Picks for You shelf. */
     val hideTopPicks = MutableStateFlow(false)
 
-    /** Home's Find Your Mood shelf. Explore's moods are a page the listener opened, so they stay. */
-    val hideHomeMoods = MutableStateFlow(false)
 
     /** Music videos are square wherever they show — see [com.music.bitchord.ui.components.VideoThumbnails]. */
     val squareVideoThumbnails = MutableStateFlow(false)
@@ -1051,7 +1049,6 @@ object AppSettings {
         hideRecents.value = prefs.getBoolean(KEY_HIDE_RECENTS, false)
         hideHomeVideos.value = prefs.getBoolean(KEY_HIDE_HOME_VIDEOS, false)
         hideTopPicks.value = prefs.getBoolean(KEY_HIDE_TOP_PICKS, false)
-        hideHomeMoods.value = prefs.getBoolean(KEY_HIDE_HOME_MOODS, false)
         squareVideoThumbnails.value = prefs.getBoolean(KEY_SQUARE_VIDEO_THUMBNAILS, false)
         VideoThumbnails.square = squareVideoThumbnails.value
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
@@ -1538,10 +1535,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_HIDE_TOP_PICKS, value).apply()
     }
 
-    fun setHideHomeMoods(value: Boolean) {
-        hideHomeMoods.value = value
-        prefs.edit().putBoolean(KEY_HIDE_HOME_MOODS, value).apply()
-    }
 
     fun setSquareVideoThumbnails(value: Boolean) {
         squareVideoThumbnails.value = value
@@ -2356,7 +2349,6 @@ object AppSettings {
     private const val KEY_HIDE_RECENTS = "hide_recents"
     private const val KEY_HIDE_HOME_VIDEOS = "hide_home_videos"
     private const val KEY_HIDE_TOP_PICKS = "hide_top_picks"
-    private const val KEY_HIDE_HOME_MOODS = "hide_home_moods"
     private const val KEY_SQUARE_VIDEO_THUMBNAILS = "square_video_thumbnails"
     private const val KEY_SMART_VERSION_ALIGNMENT = "smart_version_alignment"
     private const val KEY_REDUCE_BLUR = "reduce_dynamic_blur"

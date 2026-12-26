@@ -180,7 +180,7 @@ object SourceRegistry {
             .filter { kind -> stored.none { it.kind == kind } }
             .map { SourceConfig(kind = it) }
 
-        // The retired built-in module is removed. SONARA also drops custom
+        // The retired built-in module is removed. daytone also drops custom
         // modules entered by the user: third-party JavaScript modules are
         // locked out entirely (see identify()).
         return seeded
@@ -523,7 +523,7 @@ object SourceRegistry {
             )
             is DetectedFormat.ModuleIndex -> Result.failure(
                 AddonException(
-                    "SONARA does not accept JavaScript module indexes — " +
+                    "daytone does not accept JavaScript module indexes — " +
                         "third-party modules are disabled in this app.",
                 ),
             )

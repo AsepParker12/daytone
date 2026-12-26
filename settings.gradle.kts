@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SONARA"
+rootProject.name = "daytone"
 include(":shared")
 include(":sharedUi")
 

@@ -21,7 +21,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * SONARA ships as a sideloaded APK off GitHub Releases rather than through
+ * daytone ships as a sideloaded APK off GitHub Releases rather than through
  * a store, so there's nothing to push an update notice on its own — this
  * polls the repo's "latest release" once per launch and compares its tag
  * against the running build.
@@ -50,7 +50,7 @@ object AppUpdateChecker {
     private const val CACHE_SUBDIR = "updates"
 
     private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/AsepParker12/Sonara/releases/latest"
+        "https://api.github.com/repos/AsepParker12/daytone/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -109,11 +109,11 @@ object AppUpdateChecker {
      * One release carries the phone app and the TV app, each as a universal
      * APK plus per-ABI splits:
      *
-     *     Sonara-v1.0.apk       Sonara-v1.0_arm64-v8a.apk     ...
-     *     SonaraWear-v1.0.apk   SonaraWear-v1.0_arm64-v8a.apk   ...
+     *     daytone-v1.0.apk       daytone-v1.0_arm64-v8a.apk     ...
+     *     daytoneWear-v1.0.apk   daytoneWear-v1.0_arm64-v8a.apk   ...
      *
      * so this app's APKs are the ones named with its own
-     * [BuildConfig.UPDATE_APK_PREFIX] — "Sonara-" never matches a wear file,
+     * [BuildConfig.UPDATE_APK_PREFIX] — "daytone-" never matches a wear file,
      * since the prefix ends at the hyphen. The universal build (no `_ABI`
      * suffix) is taken first, as it installs anywhere; failing that, the split
      * for this device's ABI. A release with neither leaves
@@ -170,7 +170,7 @@ object AppUpdateChecker {
             val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
             // Drop anything left over from an earlier attempt.
             dir.listFiles()?.forEach { it.delete() }
-            val target = File(dir, "sonara-${info.version}.apk")
+            val target = File(dir, "daytone-${info.version}.apk")
 
             val request = Request.Builder().url(url).build()
             Http.client.newCall(request).execute().use { response ->

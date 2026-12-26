@@ -375,7 +375,7 @@ private fun StoryChrome(
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.close_replay),
-                tint = Color.White,
+                tint = Color.Unspecified,
                 modifier = Modifier
                     .size(30.dp)
                     .clip(CircleShape)
@@ -416,12 +416,12 @@ private fun StoryChrome(
             Icon(
                 painter = painterResource(R.drawable.ic_logo),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier.size(width = 26.dp, height = 17.dp),
+                tint = Color.Unspecified,
+                modifier = Modifier.size(width = 14.dp, height = 17.dp),
             )
             Spacer(Modifier.width(7.dp))
             Text(
-                text = "SONARA",
+                text = "daytone",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,
                 color = Color.White.copy(alpha = 0.9f),
@@ -497,7 +497,7 @@ private fun StoryPage(
                 Icon(
                     imageVector = Icons.Rounded.IosShare,
                     contentDescription = stringResource(R.string.share_my_replay),
-                    tint = Color.White,
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(20.dp),
                 )
             }

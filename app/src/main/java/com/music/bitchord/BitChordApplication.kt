@@ -201,9 +201,9 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         }
         // Initialize LastFM with saved settings if available
         initLastfm()
-        // SONARA: the upstream Presence phone-home (a periodic POST of a
+        // daytone: the upstream Presence phone-home (a periodic POST of a
         // per-install UUID to the BitChord server, with no opt-out upstream)
-        // is deliberately NOT installed. SONARA is a private app and reports
+        // is deliberately NOT installed. daytone is a private app and reports
         // nothing about being open. AndroidPresence.install(this) removed.
         backgroundInit.join()
     }
@@ -223,7 +223,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "SONARA/${BuildConfig.VERSION_NAME} (Android; +https://github.com/AsepParker12/Sonara)",
+                            "daytone/${BuildConfig.VERSION_NAME} (Android; +https://github.com/AsepParker12/daytone)",
                         )
                         .build(),
                 )

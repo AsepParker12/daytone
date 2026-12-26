@@ -66,7 +66,7 @@ val addonAuthServer: String = (
     ).trim().trimEnd('/')
 
 // See the root build.gradle.kts: one version for the phone and its watch app.
-val betaSuffix = rootProject.extra["sonaraBetaSuffix"] as String
+val betaSuffix = rootProject.extra["daytoneBetaSuffix"] as String
 
 android {
     namespace = "com.music.bitchord"
@@ -79,8 +79,8 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = rootProject.extra["sonaraVersionCode"] as Int
-        versionName = rootProject.extra["sonaraVersionName"] as String
+        versionCode = rootProject.extra["daytoneVersionCode"] as Int
+        versionName = rootProject.extra["daytoneVersionName"] as String
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -100,7 +100,7 @@ android {
         // Which release assets are this app's: the phone and TV APKs ship in
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"Sonara-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"daytone-\"")
     }
 
     splits {
@@ -133,7 +133,7 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.sonara.dev"
-            resValue("string", "app_name", "Sonara")
+            resValue("string", "app_name", "daytone")
         }
         create("prod") {
             dimension = "env"
@@ -189,7 +189,7 @@ android {
             )
             // Null without a keystore to sign with: the build then produces
             // app-release-unsigned.apk instead of failing outright.
-            // Sonara: fall back to the debug key so CI can ship an installable
+            // daytone: fall back to the debug key so CI can ship an installable
             // optimised (R8) dev build — a debug build's UI is interpreted at
             // runtime and scrolls noticeably worse.
             signingConfig = signingConfigs.findByName("release")
@@ -508,7 +508,7 @@ tasks.matching { it.name == "installDevDebug" }.configureEach { finalizedBy(veri
  * all. A SHA-256 travels with it, so the phone can tell the watch's build from
  * the one it carries even when the version numbers match.
  *
- * Costs a watch build per phone build; -Psonara.bundleWear=false skips it
+ * Costs a watch build per phone build; -Pdaytone.bundleWear=false skips it
  * for a quick local iteration (Settings then offers no install).
  */
 abstract class BundleWearApk : DefaultTask() {
@@ -525,7 +525,7 @@ abstract class BundleWearApk : DefaultTask() {
         out.mkdirs()
         val apk = apks.asFileTree.matching { include("*.apk") }.files.singleOrNull()
             ?: throw GradleException("Expected exactly one watch APK in ${apks.files}")
-        val target = out.resolve("SonaraWear.apk")
+        val target = out.resolve("daytoneWear.apk")
         apk.copyTo(target, overwrite = true)
         val digest = MessageDigest.getInstance("SHA-256")
         target.inputStream().use { input ->
@@ -536,11 +536,11 @@ abstract class BundleWearApk : DefaultTask() {
                 digest.update(buffer, 0, read)
             }
         }
-        out.resolve("SonaraWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
+        out.resolve("daytoneWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
     }
 }
 
-if (providers.gradleProperty("sonara.bundleWear").orNull != "false" && findProject(":wearos") != null) {
+if (providers.gradleProperty("daytone.bundleWear").orNull != "false" && findProject(":wearos") != null) {
     androidComponents.onVariants { variant ->
         val flavor = variant.productFlavors.firstOrNull { it.first == "env" }?.second ?: return@onVariants
         val type = variant.buildType ?: return@onVariants

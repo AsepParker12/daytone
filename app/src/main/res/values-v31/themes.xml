@@ -2,7 +2,7 @@
 <resources>
     <!--
       Android 12+ only: Theme.BitChord plus the system splash branding —
-      SONARA's violet-black ground (#0D0A14, the dark theme's background) and
+      daytone's violet-black ground (#0D0A14, the dark theme's background) and
       the launcher foreground mark. A values-v31 style replaces rather than
       merges with the values one, so the parent and windowBackground repeat
       from values/themes.xml; keep the two in step.

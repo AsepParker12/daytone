@@ -1,12 +1,14 @@
 <div align="center">
 
-# SONARA
+# daytone
 
 ### Your Music. Your World.
 
-A personal music app for Android — search, stream and play songs, artists,
+A personal music app for Android: search, stream and play songs, artists,
 albums and playlists, with queue management, playlists, favorites, recently
-played, lyrics, background playback and offline downloads.
+played, lyrics, background playback and offline downloads. No access code:
+open it and play, and sign in with Google if you want your library and
+Listen Together parties.
 
 </div>
 
@@ -14,7 +16,7 @@ played, lyrics, background playback and offline downloads.
 
 ## About
 
-SONARA is a private, personal app. It is not published on any store and is
+daytone is a personal app. It is not published on any store and is
 distributed only as a sideloaded APK from this repository's releases.
 
 ## Build
@@ -28,8 +30,8 @@ Requires JDK 17 and the Android SDK.
 
 ## License
 
-SONARA is licensed under the GNU General Public License v3.0 — see
+daytone is licensed under the GNU General Public License v3.0, see
 [LICENSE](LICENSE).
 
-> SONARA is not affiliated with, endorsed by, or connected to YouTube or
+> daytone is not affiliated with, endorsed by, or connected to YouTube or
 > Google in any way. Use it at your own discretion.

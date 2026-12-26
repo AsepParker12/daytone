@@ -100,7 +100,6 @@ object TopPicks {
         val lead = latestRelease(artists)
         val rest = buildList {
             personalStation(mixes, history, local)?.let(::add)
-            add(moodPick(now, local))
             artists.getOrNull(0)?.let { andSimilar(it, photos) }?.let(::add)
             artists.getOrNull(1)?.let { featured(it, photos) }?.let(::add)
             mixes[Mix.NEW_RELEASE]?.let { mix ->

@@ -28,7 +28,7 @@ val signing = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-val betaSuffix = rootProject.extra["sonaraBetaSuffix"] as String
+val betaSuffix = rootProject.extra["daytoneBetaSuffix"] as String
 
 android {
     namespace = "com.music.bitchord.wear"
@@ -40,8 +40,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // The phone's version — see the root build.gradle.kts.
-        versionCode = rootProject.extra["sonaraVersionCode"] as Int
-        versionName = rootProject.extra["sonaraVersionName"] as String
+        versionCode = rootProject.extra["daytoneVersionCode"] as Int
+        versionName = rootProject.extra["daytoneVersionName"] as String
     }
 
     sourceSets {
@@ -54,11 +54,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.sonara.dev"
-            resValue("string", "app_name", "Sonara")
+            resValue("string", "app_name", "daytone")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Sonara")
+            resValue("string", "app_name", "daytone")
         }
     }
 
@@ -81,11 +81,11 @@ android {
          * signs with the debug key — that is the part pairing depends on — but a
          * debuggable, un-R8'd Compose app is the slow kind, and on a watch CPU
          * that is the difference between a smooth crown and a stuttering one.
-         * Pass -Psonara.wearDebuggable=true to get a debugger back.
+         * Pass -Pdaytone.wearDebuggable=true to get a debugger back.
          */
         debug {
             if (betaSuffix.isNotEmpty()) versionNameSuffix = "-$betaSuffix"
-            val debuggable = providers.gradleProperty("sonara.wearDebuggable").orNull == "true"
+            val debuggable = providers.gradleProperty("daytone.wearDebuggable").orNull == "true"
             isDebuggable = debuggable
             isMinifyEnabled = !debuggable
             isShrinkResources = !debuggable
@@ -136,10 +136,10 @@ kotlin {
     }
 }
 
-// Named after the phone APKs (Sonara-v1.0.apk) but with their own prefix, so
-// the phone's updater — which only takes assets starting "Sonara-" — can never
+// Named after the phone APKs (daytone-v1.0.apk) but with their own prefix, so
+// the phone's updater — which only takes assets starting "daytone-" — can never
 // pick a watch APK by mistake.
-base.archivesName.set("SonaraWear")
+base.archivesName.set("daytoneWear")
 
 dependencies {
     implementation("androidx.wear.compose:compose-material3:1.6.2")

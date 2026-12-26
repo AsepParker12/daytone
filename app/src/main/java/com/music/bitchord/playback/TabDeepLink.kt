@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object TabDeepLink {
 
     /** Set on a shortcut's intent, holding the tab index it asks for. */
-    const val EXTRA_TARGET_TAB = "sonara.targetTab"
+    const val EXTRA_TARGET_TAB = "daytone.targetTab"
 
     private val _pending = MutableStateFlow(-1)
 

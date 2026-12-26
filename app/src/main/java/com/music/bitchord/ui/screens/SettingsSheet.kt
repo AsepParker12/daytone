@@ -296,7 +296,6 @@ fun SettingsScreen(
     val hideRecents by AppSettings.hideRecents.collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
     val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
-    val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
     val smartVersionAlignment by AppSettings.smartVersionAlignment.collectAsStateWithLifecycle()
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
     val localMusicFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
@@ -967,20 +966,6 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setHideTopPicks(!hideTopPicks) },
-                )
-            }
-            val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
-            row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.Star,
-                    title = hideHomeMoodsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeMoods,
-                            onCheckedChange = AppSettings::setHideHomeMoods,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeMoods(!hideHomeMoods) },
                 )
             }
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
@@ -1802,7 +1787,7 @@ fun SettingsScreen(
         if (section == null && searchQuery.isBlank()) {
         Text(
             text = buildAnnotatedString {
-                append("SONARA $version")
+                append("daytone $version")
                 append("\nYour Music. Your World.")
                 append("\n")
                 val linkStyles = TextLinkStyles(
@@ -1811,7 +1796,7 @@ fun SettingsScreen(
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/AsepParker12/Sonara", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/AsepParker12/daytone", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")
@@ -2096,7 +2081,7 @@ private fun PlayerTheme.description(): String = stringResource(
 
 /**
  * The accent families' names. Hardcoded English, like the About colophon's
- * lines: the names are SONARA's own labels for its colour families, and the
+ * lines: the names are daytone's own labels for its colour families, and the
  * row's title ([R.string.accent_color]) is the part that localises.
  */
 private fun AppAccent.label(): String = when (this) {
@@ -2108,7 +2093,7 @@ private fun AppAccent.label(): String = when (this) {
 
 /** The two ends each [AppAccent] runs between, named under its label. */
 private fun AppAccent.description(): String = when (this) {
-    AppAccent.AURORA -> "Violet into cyan — SONARA's own"
+    AppAccent.AURORA -> "Violet into cyan — daytone's own"
     AppAccent.ROSE -> "Rose into pink"
     AppAccent.EMERALD -> "Emerald into teal"
     AppAccent.SUNSET -> "Orange into amber"

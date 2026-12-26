@@ -19,6 +19,7 @@ import com.music.bitchord.data.TopPicks
 import com.music.bitchord.data.AppleArtistPhotos
 import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.TopPick
+import com.music.bitchord.data.model.TopPickKind
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
 import android.util.Log
@@ -1775,7 +1776,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }?.takeIf { it.listener == identity && it.picks.isNotEmpty() }
             stored?.let { AppleArtistPhotos.seed(it.photos) }
             if (stored != null) {
-                _topPicks.value = stored.picks
+                _topPicks.value = stored.picks.filterNot { it.kind == TopPickKind.MOOD }
                 topPicksSlotShown = stored.day
             } else if (!rebuild) {
                 _topPicks.value = null

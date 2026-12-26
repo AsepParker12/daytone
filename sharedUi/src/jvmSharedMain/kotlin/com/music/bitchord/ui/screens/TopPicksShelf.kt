@@ -356,12 +356,12 @@ private fun TopPickCard(
             Icon(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
-                tint = Color.White,
+                tint = Color.Unspecified,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 12.dp, end = 12.dp)
-                    .height(15.dp)
-                    .aspectRatio(730f / 484f),
+                    .height(18.dp)
+                    .aspectRatio(527f / 650f),
             )
         }
         CardCaption(text, eyebrowColor, Modifier.align(Alignment.BottomStart))
@@ -1538,98 +1538,6 @@ private fun spiral(path: Path, f: Frame) {
         val x = f.x(0.5f + rx * cos(angle))
         val y = f.y(0.10f + 0.78f * t + ry * sin(angle))
         if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-}
-
-// ---- Find Your Mood -----------------------------------------------------------
-
-/**
- * Apple Music's Find Your Mood shelf: its seven moods as square tiles, each
- * named under it, and Show all on the heading for the activities as well —
- * the grid [MoodGridPage] lays out. A tile plays that mood's station, the same
- * queue a Mood for You card starts.
- */
-@Composable
-internal fun FindYourMoodShelf(onClick: (TopPickMood, String) -> Unit, onShowAll: () -> Unit) {
-    val rowState = rememberLazyListState()
-    Column(Modifier.padding(bottom = 26.dp)) {
-        SectionHeader(stringResource(Res.string.find_your_mood), onShowAll = onShowAll)
-        ShelfRow(
-            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            state = rowState,
-        ) {
-            items(TopPickMood.entries.filter { it.isCoreMood }, key = { it.name }) { mood ->
-                MoodTile(mood, onClick, Modifier.width(SHELF_CARD_WIDTH))
-            }
-        }
-    }
-}
-
-/**
- * Every mood and activity, laid out as the Library's Show all grid is — the
- * same columns, card width and spacing — with Apple's seven moods first.
- */
-@Composable
-fun MoodGridPage(
-    gridState: LazyGridState,
-    onClick: (TopPickMood, String) -> Unit,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(grid.columns),
-            state = gridState,
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.padding(horizontal = PAGE_GUTTER),
-        ) {
-            gridItems(TopPickMood.entries, key = { it.name }) { mood ->
-                MoodTile(mood, onClick, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-/** A mood's square tile and its name under it, sized like a [ShelfCard]. */
-@Composable
-private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, modifier: Modifier) {
-    val title = stringResource(mood.titleRes())
-    Column(modifier.clickable { onClick(mood, title) }) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .thumbnailBorder(RoundedCornerShape(12.dp)),
-        ) {
-            // Still. A shelf of tiles each breathing on its own loop kept the
-            // page under the glass bars redrawing — and the bars' blur with
-            // it — for as long as the shelf was in view; the motion is Top
-            // Picks' own, one card at a time.
-            MoodArt(mood, mood.style(), Modifier.fillMaxSize(), square = true, still = true)
-            Icon(
-                painter = painterResource(Res.drawable.ic_logo),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 8.dp)
-                    .height(11.dp)
-                    .aspectRatio(730f / 484f),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

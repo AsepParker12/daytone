@@ -27,11 +27,11 @@ import com.music.bitchord.data.settings.AppFont
 // spots (Replay's rank badge) that want that specific red regardless of theme.
 val AccentRed = Color(0xFFFA2D48)
 
-// SONARA's aurora identity: violet into cyan, the launcher gradient's two ends.
-val SonaraViolet = Color(0xFF7C3AED)
-val SonaraCyan = Color(0xFF06B6D4)
+// daytone's aurora identity: violet into cyan, the launcher gradient's two ends.
+val daytoneViolet = Color(0xFF7C3AED)
+val daytoneCyan = Color(0xFF06B6D4)
 
-// SONARA's Aurora schemes: violet primary running into cyan, over surfaces
+// daytone's Aurora schemes: violet primary running into cyan, over surfaces
 // tinted with the same violet instead of upstream's neutral monochrome.
 // Dark keeps a brightened violet primary so it stays readable on the deep
 // violet-black ground; light uses the brand violet itself and a darker cyan
@@ -46,7 +46,7 @@ private val DarkColors = darkColorScheme(
     onSecondary = Color(0xFF083344),
     secondaryContainer = Color(0xFF155E75),
     onSecondaryContainer = Color(0xFFCFFAFE),
-    tertiary = SonaraCyan,
+    tertiary = daytoneCyan,
     onTertiary = Color(0xFF083344),
     tertiaryContainer = Color(0xFF164E63),
     onTertiaryContainer = Color(0xFFCFFAFE),
@@ -67,11 +67,11 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF2A2140),
     inverseSurface = Color(0xFFF5F3FF),
     inverseOnSurface = Color(0xFF1D1830),
-    inversePrimary = SonaraViolet,
+    inversePrimary = daytoneViolet,
 )
 
 private val LightColors = lightColorScheme(
-    primary = SonaraViolet,
+    primary = daytoneViolet,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFEDE9FE),
     onPrimaryContainer = Color(0xFF4C1D95),
@@ -205,7 +205,7 @@ private val LightSunset = LightColors.copy(
 )
 
 /** The scheme in force: [accent]'s family, in its dark or light cut. */
-private fun sonaraColorScheme(darkTheme: Boolean, accent: AppAccent) = when (accent) {
+private fun daytoneColorScheme(darkTheme: Boolean, accent: AppAccent) = when (accent) {
     AppAccent.AURORA -> if (darkTheme) DarkColors else LightColors
     AppAccent.ROSE -> if (darkTheme) DarkRose else LightRose
     AppAccent.EMERALD -> if (darkTheme) DarkEmerald else LightEmerald
@@ -213,8 +213,8 @@ private fun sonaraColorScheme(darkTheme: Boolean, accent: AppAccent) = when (acc
 }
 
 // Rounder than the Material defaults upstream shipped with (4/8/12/16/28),
-// so cards, sheets and chips read as SONARA's rather than stock.
-private val SonaraShapes = Shapes(
+// so cards, sheets and chips read as daytone's rather than stock.
+private val daytoneShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
@@ -321,8 +321,8 @@ fun BitChordTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = sonaraColorScheme(darkTheme, accent),
-        shapes = SonaraShapes,
+        colorScheme = daytoneColorScheme(darkTheme, accent),
+        shapes = daytoneShapes,
         typography = when (font) {
             AppFont.DEFAULT -> BitChordTypography
             AppFont.LEGACY -> LegacyTypography
