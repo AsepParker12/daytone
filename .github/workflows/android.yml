@@ -45,23 +45,23 @@ jobs:
     - name: Stage release APK
       run: |
         mkdir -p release
-        cp app/build/outputs/apk/prod/release/*universal*.apk release/Sonara-1.0.3.apk
-        cd release && sha256sum Sonara-1.0.3.apk > Sonara-1.0.3.apk.sha256
+        cp app/build/outputs/apk/prod/release/*universal*.apk release/daytone-1.0.4.apk
+        cd release && sha256sum daytone-1.0.4.apk > daytone-1.0.4.apk.sha256
 
     - name: Publish GitHub Release
       if: github.event_name == 'workflow_dispatch'
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.0.3
-        name: Sonara 1.0.3
+        tag_name: v1.0.4
+        name: daytone 1.0.4
         files: |
-          release/Sonara-1.0.3.apk
-          release/Sonara-1.0.3.apk.sha256
+          release/daytone-1.0.4.apk
+          release/daytone-1.0.4.apk.sha256
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: sonara-prod-release-signed
+        name: daytone-prod-release-signed
         path: app/build/outputs/apk/prod/release/*.apk
 
     # Built by the same assembleProdRelease, with the same key. The watch app
@@ -70,5 +70,5 @@ jobs:
     - name: Upload Wear OS APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: sonara-wear-prod-release-signed
+        name: daytone-wear-prod-release-signed
         path: wearos/build/outputs/apk/prod/release/*.apk
