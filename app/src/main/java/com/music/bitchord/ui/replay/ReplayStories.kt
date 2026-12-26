@@ -341,7 +341,7 @@ private fun Stage(
         )
 
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { index ->
-            StoryPage(page = pages[index], summary = summary, onShare = onShare)
+            StoryPage(page = pages.getOrElse(index) { ReplayStoryPage.INTRO }, summary = summary, onShare = onShare)
         }
 
         StoryChrome(
@@ -579,7 +579,7 @@ private fun ColumnScope.Minutes(summary: ReplaySummary, headline: List<HeadlineR
             // Replace period+comma with just a comma
             if (summary.peakHour != null) {
                 append(", mostly around ")
-                append(formatHour(context, summary.peakHour!!))
+                summary.peakHour?.let { append(formatHour(context, it)) }
                 append(".")
             } else {
                 append(".")

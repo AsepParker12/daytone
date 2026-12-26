@@ -68,7 +68,8 @@ fun rememberReplayState(active: Boolean): Pair<ReplayState, (ReplayPeriod) -> Un
         if (!active) return@LaunchedEffect
         // A directory listing, so off the composition's thread.
         memberSince = withContext(Dispatchers.IO) {
-            ListeningStats.months().firstOrNull()?.let {
+            runCatching { ListeningStats.months() }.getOrDefault(emptyList())
+                .firstOrNull()?.let {
                 "%02d/%02d".format(Locale.ROOT, it.monthValue, it.year % 100)
             }
         }
@@ -79,7 +80,8 @@ fun rememberReplayState(active: Boolean): Pair<ReplayState, (ReplayPeriod) -> Un
         // the charts for the beat it takes to merge the files — that reads as
         // the page breaking rather than as it answering a different question.
         loading = summary == null
-        summary = ListeningStats.summary(period)
+        // A failed merge must show the empty page, not crash the app.
+        summary = runCatching { ListeningStats.summary(period) }.getOrNull()
         loading = false
 
         // Artist pictures and pages arrive after the page has been built — see
@@ -93,7 +95,8 @@ fun rememberReplayState(active: Boolean): Pair<ReplayState, (ReplayPeriod) -> Un
         // gets as far as a rebuild.
         ArtistFacts.revision.drop(1).collectLatest {
             delay(SETTLE_MILLIS)
-            summary = ListeningStats.summary(period)
+            runCatching { ListeningStats.summary(period) }
+                .getOrNull()?.let { summary = it }
         }
     }
     return ReplayState(period, summary, loading, memberSince) to

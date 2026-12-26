@@ -295,9 +295,11 @@ fun rememberArtworkColors(imageUrl: String?, canvasFrame: ImageBitmap? = null): 
             .size(128) // palette quality is fine at thumbnail size, and it's fast
             .forPixelAccess() // Palette needs pixel access
             .build()
-        val result = SingletonImageLoader.get(context).execute(request)
-        val bitmap = (result as? SuccessResult)?.image?.toImageBitmap() ?: return@LaunchedEffect
-        palette = MeshPalette(paletteOf(bitmap))
+        val bitmap = runCatching {
+            val result = SingletonImageLoader.get(context).execute(request)
+            (result as? SuccessResult)?.image?.toImageBitmap()
+        }.getOrNull() ?: return@LaunchedEffect
+        palette = MeshPalette(runCatching { paletteOf(bitmap) }.getOrDefault(FallbackColors))
     }
 
     LaunchedEffect(canvasFrame) {
@@ -306,7 +308,9 @@ fun rememberArtworkColors(imageUrl: String?, canvasFrame: ImageBitmap? = null): 
         // ExoPlayer decodes real content).  A dark sleeve will still exceed the
         // threshold because compression noise pushes mean luminance above ~12.
         if (isLikelyBlackFrame(frame)) return@LaunchedEffect
-        val colors = withContext(Dispatchers.Default) { paletteOf(frame) }
+        val colors = withContext(Dispatchers.Default) {
+            runCatching { paletteOf(frame) }.getOrDefault(FallbackColors)
+        }
         palette = MeshPalette(colors)
     }
     return palette
@@ -372,6 +376,7 @@ private fun Color.isCloseTo(other: Color): Boolean {
 
 /** Fill the empty slots off the art itself, fanning hue and lightness out. */
 private fun List<Color>.expandedToFour(): List<Color> {
+    if (isEmpty()) return FallbackColors
     val out = toMutableList()
     var step = 1
     while (out.size < 4) {

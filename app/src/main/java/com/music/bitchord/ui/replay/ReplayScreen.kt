@@ -63,7 +63,6 @@ import com.music.bitchord.data.stats.ReplayPeriod
 import com.music.bitchord.data.stats.ReplaySummary
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.icons.BitChordIcons
-import com.music.bitchord.ui.player.MeshGradientBackground
 import com.music.bitchord.ui.player.rememberArtworkColors
 import com.music.bitchord.ui.theme.AccentRed
 
@@ -138,12 +137,32 @@ fun ReplayScreen(
             summary == null || summary.isEmpty -> 0
             else -> replayChartIndex(summary, landingPage)
         }
-        listState.scrollToItem(target)
+        // Guarded: landing must never take the page down. If the list has
+        // fewer items than the chart index expects (small history, a chart
+        // that came back empty), clamp to what is actually there.
+        runCatching {
+            val maxIndex = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+            listState.scrollToItem(target.coerceIn(0, maxIndex))
+        }
         if (summary != null) landed = true
     }
 
     Box(modifier.fillMaxSize()) {
-        MeshGradientBackground(palette = palette, trackKey = leadArtwork, animated = false)
+        // Lightweight wash instead of the full-screen blurred mesh: this page
+        // already draws four mesh cards, and stacking a 64dp-blurred
+        // full-screen layer under them OOM-killed the app on low-RAM phones
+        // shortly after the page opened. Same colours, no blur layer.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        palette.colors.ifEmpty { listOf(Color(0xFF161C36)) }
+                            .take(4)
+                            .map { it.copy(alpha = 0.55f) },
+                    ),
+                ),
+        )
         // The mesh is built to sit behind a player, where the only thing over it
         // is a handful of large controls. A page of ranked lists needs a good
         // deal more separation than that, so most of it is put back under ink.
@@ -363,7 +382,7 @@ internal fun ReplayCardRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         flingBehavior = rememberSnapFlingBehavior(lazyListState = rowState),
     ) {
-        items(cards, key = { it.label }) { card ->
+        items(cards, key = { "${it.page}-${it.label}" }) { card ->
             ReplayCreditCard(
                 label = card.label,
                 value = card.value,
@@ -450,7 +469,7 @@ private fun LazyListScope.chart(
 ) {
     if (rows.isEmpty()) return
     item("$key-title") { SectionTitle(title, dark) }
-    items(rows, key = { "$key-${it.key}" }) { row ->
+    items(rows, key = { "$key-${it.rank}-${it.key}" }) { row ->
         ReplayChartRow(row, circular, dark) { onClick(row.rank - 1) }
     }
     item("$key-gap") { Spacer(Modifier.height(20.dp)) }

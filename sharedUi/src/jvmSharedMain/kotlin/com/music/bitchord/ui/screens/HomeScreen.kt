@@ -50,7 +50,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -162,6 +164,24 @@ fun HomeScreen(
     // LocalArtworkScrolling for why that is asked rather than provided.
     PausedWhileScrolling(listState) {
 
+    val darkHome = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    if (darkHome) listOf(
+                        Color(0xFF3A2415),
+                        Color(0xFF241610),
+                        Color(0xFF17100B),
+                    ) else listOf(
+                        Color(0xFFFFE3C2),
+                        Color(0xFFFFF1DE),
+                        Color(0xFFFFF8EE),
+                    ),
+                ),
+            ),
+    ) {
     PullToRefresh(
         refreshing = refreshing,
         onRefresh = onRefresh,
@@ -245,6 +265,7 @@ fun HomeScreen(
                 if (!loadingMore && total > 0 && lastVisible >= total - 3) loadMore()
             }
         }
+    }
     }
 }
 
