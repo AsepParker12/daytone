@@ -18,6 +18,8 @@ Listen Together parties.
 
 daytone is made for my own use. If you want to use it too, go ahead.
 
+Based on [BitChord](https://github.com/kushagrasinghx/BitChord).
+
 ## Download
 
 **[Download the latest APK](https://github.com/AsepParker12/daytone/releases/latest)**
