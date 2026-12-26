@@ -16,8 +16,14 @@ Listen Together parties.
 
 ## About
 
-daytone is a personal app. It is not published on any store and is
-distributed only as a sideloaded APK from this repository's releases.
+daytone is made for my own use. If you want to use it too, go ahead.
+
+## Download
+
+**[Download the latest APK](https://github.com/AsepParker12/daytone/releases/latest)**
+
+It is not published on any store, so install the APK manually
+(sideload) from the link above.
 
 ## Build
 
