@@ -539,7 +539,15 @@ object AppSettings {
      */
     val translationLanguage = MutableStateFlow("")
 
-    /** Animated cover video is removed in daytone: always off, no switch. */
+    /**
+     * Plays a looping video behind the cover art on the player when one is
+     * published for the track — Spotify's Canvas, Apple's motion artwork.
+     *
+     * Costs a video stream on top of the audio one and reaches three
+     * services that have nothing to do with playback, so it stays a switch —
+     * but it is the better default, and most tracks resolve to no canvas at
+     * all. See [CanvasRepository][com.music.bitchord.data.canvas.CanvasRepository].
+     */
     val animatedCanvas = MutableStateFlow(false)
 
     /**
@@ -1057,7 +1065,7 @@ object AppSettings {
             reduceAnimation.value = false
             reduceDynamicBlur.value = false
         }
-        animatedCanvas.value = false
+        animatedCanvas.value = prefs.getBoolean(KEY_ANIMATED_CANVAS, false)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
         spotifyCanvasAutoHide.value = prefs.getBoolean(KEY_SPOTIFY_CANVAS_AUTO_HIDE, true)
         prioritizeSpotifyCanvas.value = prefs.getBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, false)
@@ -1709,7 +1717,8 @@ object AppSettings {
     }
 
     fun setAnimatedCanvas(value: Boolean) {
-        animatedCanvas.value = false
+        animatedCanvas.value = value
+        prefs.edit().putBoolean(KEY_ANIMATED_CANVAS, value).apply()
     }
 
     fun setCanvasOverCellular(value: Boolean) {

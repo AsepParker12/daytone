@@ -22,6 +22,7 @@ import com.music.bitchord.data.lyrics.LyricsTranslation
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.ui.player.AndroidPlayerHost
 import com.music.bitchord.ui.player.PlayerPlatform
+import com.music.bitchord.data.canvas.CanvasCache
 import com.music.bitchord.data.smb.SmbCoverFetcher
 import com.music.bitchord.data.webdav.WebDavCoilAuth
 import com.music.bitchord.data.canvas.SpotifyToken
@@ -115,9 +116,12 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         val backgroundInit = thread(name = "startup-init") {
             SourceRegistry.init(this)
             AndroidStreamHooks.initInnerTubeX(this)
-            // Animated cover video is removed in daytone; clear its old
-            // cache (up to 150 MB) once so the space comes back.
-            java.io.File(cacheDir, "canvas").deleteRecursively()
+            // Its own directory: canvas clips are looping video, not audio, and
+            // belong in a cache AudioCache's own limit and eviction policy were
+            // never sized for. See CanvasCache's doc for why this one exists at
+            // all — it is the fix for canvas clips re-fetching the same few
+            // seconds of video from the network on every loop.
+            CanvasCache.init(this)
         }
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
