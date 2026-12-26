@@ -141,7 +141,7 @@ enum class AppFont { DEFAULT, LEGACY }
  * roles — backgrounds and surfaces keep the Aurora-tinted neutrals either
  * way. Persisted by name, like [AppFont].
  */
-enum class AppAccent { AURORA, ROSE, EMERALD, SUNSET }
+enum class AppAccent { AURORA }
 
 /**
  * Which of the equaliser's two tabs is driving the sound.

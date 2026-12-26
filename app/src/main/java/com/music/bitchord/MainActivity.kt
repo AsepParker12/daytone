@@ -406,7 +406,10 @@ class MainActivity : AppCompatActivity() {
      * locale this wrap is a no-op.
      */
     override fun attachBaseContext(newBase: Context) {
+        // No per-app choice means the phone's own language, taken from the
+        // system resources so an OEM ROM cannot leave the app in English.
         val appLocale = AppCompatDelegate.getApplicationLocales().get(0)
+            ?: android.content.res.Resources.getSystem().configuration.locales[0]
         val wrapped = if (appLocale == null) {
             newBase
         } else {
@@ -433,7 +436,6 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
-            val appAccent by AppSettings.appAccent.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
@@ -447,7 +449,7 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            BitChordTheme(darkTheme = darkTheme, font = appFont, accent = appAccent) {
+            BitChordTheme(darkTheme = darkTheme, font = appFont) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
                 // paints no background of its own. Everywhere a page is not
