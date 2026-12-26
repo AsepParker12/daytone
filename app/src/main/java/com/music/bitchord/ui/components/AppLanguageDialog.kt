@@ -60,6 +60,7 @@ import java.util.Locale
 data class AppLanguage(val tag: String, val nameRes: Int)
 
 val SUPPORTED_LANGUAGES = listOf(
+    AppLanguage("", R.string.system_default),
     AppLanguage("en", R.string.english),
     AppLanguage("es", R.string.spanish),
     AppLanguage("fr", R.string.french),
@@ -124,10 +125,8 @@ fun AppLanguageDialog(
 
     val shape = RoundedCornerShape(ALERT_CORNER)
     // Full script tag (zh-Hant / zh-Hans preserved); legacy bare "zh" reads as Simplified.
-    val currentLanguage = com.music.bitchord.data.LocaleTags.normalizeAppTag(
-        AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-            ?: Locale.getDefault().toLanguageTag(),
-    )
+    val currentLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
+        ?.let { com.music.bitchord.data.LocaleTags.normalizeAppTag(it) }
 
     Box(
         modifier = modifier
@@ -207,10 +206,18 @@ fun AppLanguageDialog(
                     AlertRule()
                     LanguageRow(
                         language = language,
-                        selected = com.music.bitchord.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
+                        selected = if (language.tag.isEmpty()) {
+                            currentLanguage == null
+                        } else {
+                            com.music.bitchord.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage
+                        },
                         onClick = {
                             AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.forLanguageTags(language.tag),
+                                if (language.tag.isEmpty()) {
+                                    LocaleListCompat.getEmptyLocaleList()
+                                } else {
+                                    LocaleListCompat.forLanguageTags(language.tag)
+                                },
                             )
                             onDismiss()
                         },

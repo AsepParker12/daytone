@@ -1766,11 +1766,10 @@ fun SettingsScreen(
             val appLanguageTitle = stringResource(R.string.app_language)
             row(appLanguageTitle, "locale", "translate") {
                 val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-                    ?: Locale.getDefault().toLanguageTag()
                 SettingsRow(
                     icon = SfIcons.Language,
                     title = appLanguageTitle,
-                    subtitle = stringResource(languageDisplayNameRes(selectedLanguage)),
+                    subtitle = stringResource(selectedLanguage?.let { languageDisplayNameRes(it) } ?: R.string.system_default),
                     onClick = onAppLanguage,
                 )
             }

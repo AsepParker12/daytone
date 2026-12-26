@@ -223,6 +223,7 @@
     <string name="top_genres">Top genres</string>
     <string name="cancel_all">Cancel all</string>
     <string name="language">Language</string>
+    <string name="system_default">System default</string>
     <string name="app_language">App language</string>
     <string name="app_language_description">Choose the language used by daytone.</string>
     <!-- Hidden tester-code field: tap the App language title 10 times. Not translated: testers only. -->

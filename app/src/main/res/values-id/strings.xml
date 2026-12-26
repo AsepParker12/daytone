@@ -156,6 +156,7 @@
     <string name="top_genres">Genre teratas</string>
     <string name="cancel_all">Batalkan semua</string>
     <string name="language">Bahasa</string>
+    <string name="system_default">Bahasa HP</string>
     <string name="app_language">Bahasa aplikasi</string>
     <string name="app_language_description">Pilih bahasa yang digunakan daytone.</string>
     <string name="english">Inggris</string>

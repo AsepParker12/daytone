@@ -47,7 +47,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
-import com.music.bitchord.ui.components.SUPPORTED_LANGUAGES
 import java.util.Locale
 
 class BitChordApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
@@ -101,7 +100,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
         Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
         migrateScriptOnlyAppLocale()
-        applySystemLocaleIfUnset()
+        followSystemLocaleOnce(this)
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
@@ -337,38 +336,22 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         }
 
         /**
-         * First run only: follow the phone's language when it is one the app
-         * ships, instead of coming up in English until the picker is found.
-         *
-         * An explicit choice in the language picker always wins — this only
-         * runs while no per-app locale is set. Chinese follows the same
-         * regional split as [migrateScriptOnlyAppLocale]: Traditional
-         * (script or a TW/HK/MO region) maps to `zh-TW`, anything else to
-         * `zh-CN`. Failures are swallowed: a wrong guess here must never
-         * cost a launch.
+         * daytone follows the phone's language by default: no per-app locale
+         * is seeded, so Android resolves strings from the system locale and
+         * a phone language change carries straight over. Older builds seeded
+         * a per-app locale on first run, which then stuck forever; clear it
+         * once so existing installs land on the phone's language too. The
+         * picker can still set an explicit language afterwards, including
+         * back to System default.
          */
-        private fun applySystemLocaleIfUnset() {
+        private fun followSystemLocaleOnce(this) {
             runCatching {
-                if (!AppCompatDelegate.getApplicationLocales().isEmpty) return
-                val system = Locale.getDefault()
-                val tag: String? = if (system.language == "zh") {
-                    val candidate = if (
-                        system.script == "Hant" || system.country in setOf("TW", "HK", "MO")
-                    ) {
-                        "zh-TW"
-                    } else {
-                        "zh-CN"
-                    }
-                    candidate.takeIf { c -> SUPPORTED_LANGUAGES.any { it.tag == c } }
-                } else {
-                    SUPPORTED_LANGUAGES.firstOrNull {
-                        it.tag.substringBefore('-') == system.language
-                    }?.tag
-                }
-                if (tag == null) return
+                val prefs = context.getSharedPreferences("daytone_prefs", android.content.Context.MODE_PRIVATE)
+                if (prefs.getBoolean("locale_follow_system_v1", false)) return
                 AppCompatDelegate.setApplicationLocales(
-                    androidx.core.os.LocaleListCompat.forLanguageTags(tag),
+                    androidx.core.os.LocaleListCompat.getEmptyLocaleList(),
                 )
+                prefs.edit().putBoolean("locale_follow_system_v1", true).apply()
             }
         }
     }
