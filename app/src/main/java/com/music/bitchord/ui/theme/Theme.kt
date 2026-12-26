@@ -27,85 +27,87 @@ import com.music.bitchord.data.settings.AppFont
 // spots (Replay's rank badge) that want that specific red regardless of theme.
 val AccentRed = Color(0xFFFA2D48)
 
-// daytone's aurora identity: violet into cyan, the launcher gradient's two ends.
-val daytoneViolet = Color(0xFF7C3AED)
-val daytoneCyan = Color(0xFF06B6D4)
+// daytone's identity, straight off the logo: navy ground, yellow into
+// orange into pink.
+val daytoneNavy = Color(0xFF161C36)
+val daytoneYellow = Color(0xFFFEC631)
+val daytoneOrange = Color(0xFFFC593A)
+val daytonePink = Color(0xFFD8356A)
 
-// daytone's Aurora schemes: violet primary running into cyan, over surfaces
-// tinted with the same violet instead of upstream's neutral monochrome.
-// Dark keeps a brightened violet primary so it stays readable on the deep
-// violet-black ground; light uses the brand violet itself and a darker cyan
-// for contrast. (The player still derives its own colours from the artwork;
-// these schemes govern everything around it.)
+// daytone's schemes: the logo's navy ground with yellow, orange and pink
+// accents. Dark sits on the navy itself; light sits on the warm cream the
+// logo is presented on, with the accents deepened for contrast. (The player
+// still derives its own colours from the artwork; these schemes govern
+// everything around it.)
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA78BFA),
-    onPrimary = Color(0xFF2E1065),
-    primaryContainer = Color(0xFF4C1D95),
-    onPrimaryContainer = Color(0xFFEDE9FE),
-    secondary = Color(0xFF22D3EE),
-    onSecondary = Color(0xFF083344),
-    secondaryContainer = Color(0xFF155E75),
-    onSecondaryContainer = Color(0xFFCFFAFE),
-    tertiary = daytoneCyan,
-    onTertiary = Color(0xFF083344),
-    tertiaryContainer = Color(0xFF164E63),
-    onTertiaryContainer = Color(0xFFCFFAFE),
-    background = Color(0xFF0D0A14),
-    onBackground = Color(0xFFF5F3FF),
-    surface = Color(0xFF171224),
-    onSurface = Color(0xFFF5F3FF),
-    surfaceVariant = Color(0xFF251D3D),
-    onSurfaceVariant = Color(0xFFB8AED6),
-    surfaceDim = Color(0xFF0D0A14),
-    surfaceBright = Color(0xFF372C52),
-    surfaceContainerLowest = Color(0xFF08060E),
-    surfaceContainerLow = Color(0xFF120D1E),
-    surfaceContainer = Color(0xFF1B1629),
-    surfaceContainerHigh = Color(0xFF241C38),
-    surfaceContainerHighest = Color(0xFF2C2347),
-    outline = Color(0xFF3B2F57),
-    outlineVariant = Color(0xFF2A2140),
-    inverseSurface = Color(0xFFF5F3FF),
-    inverseOnSurface = Color(0xFF1D1830),
-    inversePrimary = daytoneViolet,
+    primary = Color(0xFFFFB03A),
+    onPrimary = Color(0xFF2A1503),
+    primaryContainer = Color(0xFF6B3410),
+    onPrimaryContainer = Color(0xFFFFE3C2),
+    secondary = Color(0xFFFF7A5C),
+    onSecondary = Color(0xFF330D05),
+    secondaryContainer = Color(0xFF6E2417),
+    onSecondaryContainer = Color(0xFFFFD9CF),
+    tertiary = Color(0xFFF06A92),
+    onTertiary = Color(0xFF330A1A),
+    tertiaryContainer = Color(0xFF661C36),
+    onTertiaryContainer = Color(0xFFFFD9E4),
+    background = Color(0xFF0E1226),
+    onBackground = Color(0xFFFFF6E9),
+    surface = Color(0xFF161C36),
+    onSurface = Color(0xFFFFF6E9),
+    surfaceVariant = Color(0xFF232B4D),
+    onSurfaceVariant = Color(0xFFB9BED6),
+    surfaceDim = Color(0xFF0E1226),
+    surfaceBright = Color(0xFF2E3760),
+    surfaceContainerLowest = Color(0xFF090D1D),
+    surfaceContainerLow = Color(0xFF121830),
+    surfaceContainer = Color(0xFF1A2142),
+    surfaceContainerHigh = Color(0xFF222A52),
+    surfaceContainerHighest = Color(0xFF2A3464),
+    outline = Color(0xFF3D4775),
+    outlineVariant = Color(0xFF2A3157),
+    inverseSurface = Color(0xFFFFF6E9),
+    inverseOnSurface = Color(0xFF161C36),
+    inversePrimary = Color(0xFFD9481F),
 )
 
 private val LightColors = lightColorScheme(
-    primary = daytoneViolet,
+    primary = Color(0xFFD9481F),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFEDE9FE),
-    onPrimaryContainer = Color(0xFF4C1D95),
-    secondary = Color(0xFF0891B2),
+    primaryContainer = Color(0xFFFFE3C2),
+    onPrimaryContainer = Color(0xFF6B3410),
+    secondary = Color(0xFFC2185B),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFFAFE),
-    onSecondaryContainer = Color(0xFF155E75),
-    tertiary = Color(0xFF0E7490),
+    secondaryContainer = Color(0xFFFFD9E4),
+    onSecondaryContainer = Color(0xFF661C36),
+    tertiary = Color(0xFF9A6A00),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFD9F6FC),
-    onTertiaryContainer = Color(0xFF164E63),
-    background = Color(0xFFF7F5FC),
-    onBackground = Color(0xFF1D1830),
+    tertiaryContainer = Color(0xFFFFF0C2),
+    onTertiaryContainer = Color(0xFF574000),
+    background = Color(0xFFFFF8EE),
+    onBackground = Color(0xFF161C36),
     surface = Color.White,
-    onSurface = Color(0xFF1D1830),
-    surfaceVariant = Color(0xFFEFEAF9),
-    onSurfaceVariant = Color(0xFF5B5470),
-    surfaceDim = Color(0xFFDCD4EE),
+    onSurface = Color(0xFF161C36),
+    surfaceVariant = Color(0xFFF7EAD8),
+    onSurfaceVariant = Color(0xFF5A5F78),
+    surfaceDim = Color(0xFFEADBC4),
     surfaceBright = Color.White,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFBFAFE),
-    surfaceContainer = Color(0xFFF3EFFB),
-    surfaceContainerHigh = Color(0xFFECE5F8),
-    surfaceContainerHighest = Color(0xFFE4DBF4),
-    outline = Color(0xFFCFC6E4),
-    outlineVariant = Color(0xFFE3DCF2),
-    inverseSurface = Color(0xFF1D1830),
-    inverseOnSurface = Color(0xFFF5F3FF),
-    inversePrimary = Color(0xFFA78BFA),
+    surfaceContainerLow = Color(0xFFFFFBF4),
+    surfaceContainer = Color(0xFFFBF1E2),
+    surfaceContainerHigh = Color(0xFFF6E8D2),
+    surfaceContainerHighest = Color(0xFFF0DEC2),
+    outline = Color(0xFFD8C6A8),
+    outlineVariant = Color(0xFFEADFCB),
+    inverseSurface = Color(0xFF161C36),
+    inverseOnSurface = Color(0xFFFFF6E9),
+    inversePrimary = Color(0xFFFFB03A),
 )
 
-// Accent variants of the Aurora schemes: only the accent roles (primary,
+// Accent variants of the daytone schemes: only the accent roles (primary,
 // secondary, tertiary, their containers and inversePrimary) are swapped, via
-// copy(), so backgrounds and surfaces stay the Aurora-tinted neutrals above
+// copy(), so backgrounds and surfaces stay the navy and cream neutrals above
 // whatever accent is picked — see AppAccent. AURORA is DarkColors/LightColors
 // themselves, unchanged.
 private val DarkRose = DarkColors.copy(

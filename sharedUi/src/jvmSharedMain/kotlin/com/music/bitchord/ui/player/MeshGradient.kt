@@ -239,25 +239,17 @@ private const val BLOB_ALPHA = 0.85f
 const val MESH_CYCLE_MILLIS = 3_600
 
 /**
- * BitChord's own colours, for the surfaces that have no artwork to take them
- * from: the welcome pages and the sign-in card on Home. Starts on Apple
- * Music's red and wanders off from there.
+ * daytone's own colours, for the surfaces that have no artwork to take them
+ * from: the welcome pages. The logo's navy, yellow, orange and pink.
  */
 val WelcomeMeshPalettes: List<MeshPalette> = listOf(
-    // Red, violet, ember.
-    MeshPalette(listOf(Color(0xFFFA2D48), Color(0xFF7B2FF7), Color(0xFFFF7A45), Color(0xFF2E1A8A))),
-    // Sunset.
-    MeshPalette(listOf(Color(0xFFFF4E8A), Color(0xFFFF9A3C), Color(0xFFE0245E), Color(0xFF6A1B9A))),
-    // Ocean.
-    MeshPalette(listOf(Color(0xFF1E88E5), Color(0xFF00BFA5), Color(0xFF5E35B1), Color(0xFF0D47A1))),
-    // Aurora.
-    MeshPalette(listOf(Color(0xFF00C853), Color(0xFF00B8D4), Color(0xFF7C4DFF), Color(0xFF1A237E))),
-    // Grape and rose.
-    MeshPalette(listOf(Color(0xFFD500F9), Color(0xFFFF4081), Color(0xFF651FFF), Color(0xFF4A148C))),
-    // Gold.
-    MeshPalette(listOf(Color(0xFFFFB300), Color(0xFFFF5252), Color(0xFFF06292), Color(0xFF6D2E46))),
+    // The logo: navy, yellow, orange, pink.
+    MeshPalette(listOf(Color(0xFF161C36), Color(0xFFFEC631), Color(0xFFFC593A), Color(0xFFD8356A))),
+    // Dusk over the same ground.
+    MeshPalette(listOf(Color(0xFF1B2347), Color(0xFFFF9A3C), Color(0xFFE0245E), Color(0xFF3D2C6B))),
+    // Ember.
+    MeshPalette(listOf(Color(0xFF2A1503), Color(0xFFFFB03A), Color(0xFFFF6A4D), Color(0xFF8E244D))),
 )
-
 /**
  * Steps through [palettes] for as long as the caller is composed, one every
  * [stepMillis]. "Reduce animation" would make every step a snap, so there it
