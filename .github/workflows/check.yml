@@ -51,7 +51,7 @@ jobs:
       - name: Upload the dev APK
         uses: actions/upload-artifact@v4
         with:
-          name: sonara-dev-debug
+          name: daytone-dev-debug
           path: app/build/outputs/apk/dev/debug/*.apk
 
       - name: Build the optimised dev APK
@@ -60,7 +60,7 @@ jobs:
       - name: Upload the optimised dev APK
         uses: actions/upload-artifact@v4
         with:
-          name: sonara-dev-release
+          name: daytone-dev-release
           path: app/build/outputs/apk/dev/release/*.apk
 
       - name: Upload test reports
