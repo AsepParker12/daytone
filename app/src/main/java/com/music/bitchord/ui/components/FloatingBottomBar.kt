@@ -1,8 +1,6 @@
 package com.music.bitchord.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -11,11 +9,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -32,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,12 +40,20 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.sqrt
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Animatable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.haptics.Haptic
@@ -59,8 +61,6 @@ import com.music.bitchord.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 data class BottomTab(
     val label: String,
@@ -173,6 +173,32 @@ internal const val STRETCH = 0.16f
  */
 internal const val SQUASH = 0.5f
 
+/** One colour per tab; the droplet blends from the old one into the new one. */
+private val TAB_COLORS = listOf(
+    Color(0xFFA78BFA),
+    Color(0xFF29B6F6),
+    Color(0xFFFB7185),
+    Color(0xFFFBB418),
+    Color(0xFF22C59A),
+)
+
+private fun tabColor(index: Int): Color = TAB_COLORS[index.coerceAtLeast(0) % TAB_COLORS.size]
+
+private const val DROP_DURATION_MS = 900
+private const val TAKEOFF = 0.12f
+private const val LAND = 0.66f
+private val DROP_BAR_HEIGHT = 64.dp
+private val DROP_PEAK = 78.dp
+
+/** How far [t] has got through the slice [from]..[to], in 0..1. */
+private fun phase(from: Float, to: Float, t: Float): Float =
+    ((t - from) / (to - from)).coerceIn(0f, 1f)
+
+/**
+ * Icons only: the colour of the old tab leaves it as a droplet, jumps out of the
+ * bar and dives into the tapped icon over a halftone dot field, and the bar gives
+ * a small jolt as it lands.
+ */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun FloatingBottomBar(
@@ -187,64 +213,32 @@ fun FloatingBottomBar(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    // The glass settle is exactly the motion "reduce animation" promises to
-    // drop — snapping both the indicator's travel and the glyph's pop to
-    // their target leaves the tap itself instant rather than eased.
-    val glassSpec: AnimationSpec<Float> = if (reduceAnimation) snap() else GlassSpring
-
-    var dragOffset by remember { mutableFloatStateOf(0f) }
     val haptics = rememberHaptics()
-    val density = LocalDensity.current
+    val idleTint = if (useGlass) {
+        glassContentColor().copy(alpha = 0.75f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    var fromIndex by remember { mutableIntStateOf(selectedIndex) }
+    var toIndex by remember { mutableIntStateOf(selectedIndex) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(selectedIndex) {
+        if (selectedIndex == toIndex) return@LaunchedEffect
+        fromIndex = toIndex
+        toIndex = selectedIndex
+        if (reduceAnimation) {
+            progress.snapTo(1f)
+        } else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(DROP_DURATION_MS, easing = LinearEasing))
+        }
+    }
+
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
-
-    var rowSize by remember { mutableStateOf(IntSize.Zero) }
-    val gapPx = with(density) { 6.dp.toPx() }
-    val n = tabs.size
-
-    // With weight(1f) + spacedBy(gap):
-    //   tabWidth = (rowWidth - gap*(n-1)) / n
-    //   tab i left edge = i * (tabWidth + gap) = i * (rowWidth + gap) / n
-    val tabWidthPx = if (rowSize.width > 0 && n > 0) {
-        (rowSize.width - gapPx * (n - 1)) / n
-    } else 0f
-    val tabStepPx = if (rowSize.width > 0 && n > 0) {
-        (rowSize.width + gapPx) / n
-    } else 0f
-
-    // The drag below runs in one coroutine for the life of the bar, so it
-    // reads everything that can change under it through these. Read plainly,
-    // each would stay what it was on the first touch.
-    val currentTabStepPx by rememberUpdatedState(tabStepPx)
     val currentLastIndex by rememberUpdatedState(tabs.lastIndex)
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
-
-    val pillTargetPx = if (tabStepPx > 0f) {
-        selectedIndex * tabStepPx + dragOffset
-    } else 0f
-
-    val animatedPillOffset by animateFloatAsState(
-        targetValue = pillTargetPx,
-        animationSpec = glassSpec,
-        label = "pillOffset",
-    )
-
-    // How much of a tab's stride is still ahead of the indicator: 0 at rest,
-    // toward 1 in the middle of a move or under a drag that has run away from
-    // it. The stretch below is a function of this and nothing else, which is
-    // what keeps it honest — the shape can only be deformed while it is
-    // actually behind where it is going.
-    val lag = if (tabStepPx > 0f) {
-        (abs(pillTargetPx - animatedPillOffset) / tabStepPx).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-
-    var lastHapticTab by remember { mutableIntStateOf(selectedIndex) }
-
-    LaunchedEffect(selectedIndex) {
-        dragOffset = 0f
-        lastHapticTab = selectedIndex
-    }
+    var rowWidth by remember { mutableIntStateOf(0) }
 
     Box(
         modifier = modifier
@@ -252,172 +246,192 @@ fun FloatingBottomBar(
             .padding(horizontal = NAV_BAR_GUTTER)
             .padding(bottom = NAV_BAR_LIFT)
             .fillMaxWidth()
-            .clip(pillShape)
-            .then(
-                if (reduceDynamicBlur) {
-                    Modifier.background(container)
-                } else if (useGlass) {
-                    Modifier.liquidGlass(shape = pillShape)
-                } else {
-                    Modifier.optimizedHazeEffect(
-                        state = hazeState,
-                        style = HazeMaterials.regular(container),
-                    )
-                },
-            )
-            .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, pillShape)
-            .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
+            .height(DROP_BAR_HEIGHT)
+            .graphicsLayer {
+                val hit = phase(LAND, 1f, progress.value)
+                val wave = sin(hit * PI.toFloat() * 2f) * (1f - hit)
+                translationY = wave * 6.dp.toPx()
+                rotationZ = wave * 1.6f * if (toIndex < tabs.size / 2) -1f else 1f
+            },
     ) {
-        if (tabWidthPx > 0f) {
-            Box(
-                modifier = Modifier
-                    .width(with(density) { tabWidthPx.toDp() })
-                    .height(with(density) { rowSize.height.toDp() })
-                    .graphicsLayer {
-                        translationX = animatedPillOffset
-                        // Around its own centre, so the indicator draws out
-                        // both ways rather than growing a tail off one edge —
-                        // a leading edge that ran ahead of the glyph it is
-                        // meant to be behind would read as two things moving,
-                        // not one thing stretching.
-                        scaleX = 1f + lag * STRETCH
-                        scaleY = 1f - lag * STRETCH * SQUASH
-                    }
-                    .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            )
+        // The glass is its own layer so its clip does not cut off the droplet.
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(pillShape)
+                .then(
+                    if (reduceDynamicBlur) {
+                        Modifier.background(container)
+                    } else if (useGlass) {
+                        Modifier.liquidGlass(shape = pillShape)
+                    } else {
+                        Modifier.optimizedHazeEffect(
+                            state = hazeState,
+                            style = HazeMaterials.regular(container),
+                        )
+                    },
+                )
+                .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, pillShape),
+        )
+
+        // Dots behind the icons; it may draw outside the bar.
+        Canvas(Modifier.matchParentSize()) {
+            if (tabs.isEmpty()) return@Canvas
+            val t = progress.value
+            val step = size.width / tabs.size
+            val moving = t < 1f
+            if (moving) {
+                drawHalftone(step * (fromIndex + 0.5f), tabColor(fromIndex), 1f - phase(0f, 0.25f, t))
+            }
+            val spread = if (moving) phase(LAND - 0.06f, 0.92f, t) else 1f
+            drawHalftone(step * (toIndex + 0.5f), tabColor(toIndex), spread)
         }
 
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .onSizeChanged { rowSize = it }
+                .matchParentSize()
+                .onSizeChanged { rowWidth = it.width }
                 .pointerInput(Unit) {
-                    // Every drag measures from the tab selected when it starts.
-                    // A stale index here measured them all from the tab the bar
-                    // first opened on: a drag right of it still landed, while
-                    // one to the left clamped back onto it and read as no change.
-                    var totalDrag = 0f
-                    var dragStartIndex = currentSelectedIndex
+                    var x = 0f
                     detectHorizontalDragGestures(
-                        onDragStart = {
-                            totalDrag = 0f
-                            dragStartIndex = currentSelectedIndex
-                        },
-                        onDragCancel = { dragOffset = 0f },
+                        onDragStart = { x = it.x },
                         onDragEnd = {
-                            val step = currentTabStepPx
-                            if (step > 0f) {
-                                val absoluteIndexFloat = (dragStartIndex + totalDrag / step)
-                                    .coerceIn(0f, currentLastIndex.toFloat())
-                                val newIndex = absoluteIndexFloat.roundToInt()
-                                if (newIndex != currentSelectedIndex) {
-                                    currentOnTabSelected(newIndex)
-                                }
-                            }
-                            dragOffset = 0f
-                        },
-                        onHorizontalDrag = { _, delta ->
-                            val step = currentTabStepPx
-                            if (step <= 0f) return@detectHorizontalDragGestures
-                            totalDrag += delta
-                            val absoluteIndexFloat = (dragStartIndex + totalDrag / step)
-                                .coerceIn(0f, currentLastIndex.toFloat())
-                            dragOffset = absoluteIndexFloat * step - currentSelectedIndex * step
-
-                            val approxTab = absoluteIndexFloat.roundToInt()
-                            if (approxTab != lastHapticTab) {
-                                haptics.play(Haptic.Tick)
-                                lastHapticTab = approxTab
+                            if (rowWidth > 0 && currentLastIndex >= 0) {
+                                val index = (x / rowWidth * (currentLastIndex + 1)).toInt()
+                                    .coerceIn(0, currentLastIndex)
+                                if (index != currentSelectedIndex) currentOnTabSelected(index)
                             }
                         },
+                        onHorizontalDrag = { change, _ -> x = change.position.x },
                     )
                 },
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // A real glass pill samples whatever artwork is behind it, not the
-            // theme's surface color, so a fixed onSurfaceVariant gray can lose
-            // contrast against it. Glass mode reads luminance off the surface
-            // color instead and picks pure black or white, same as the tint
-            // Echo's floating nav bar uses for its own liquid glass.
-            val glassTint = glassContentColor()
-            val adaptiveTint = if (useGlass) glassTint else null
             tabs.forEachIndexed { index, tab ->
-                BottomBarItem(
-                    tab = tab,
-                    selected = index == selectedIndex,
-                    glassSpec = glassSpec,
-                    selectedTint = adaptiveTint,
-                    unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
-                    onClick = { onTabSelected(index) },
-                    modifier = Modifier.weight(1f),
+                val selected = index == selectedIndex
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(DROP_BAR_HEIGHT)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {
+                            if (!selected) haptics.play(Haptic.Select)
+                            onTabSelected(index)
+                        },
+                ) {
+                    val t = progress.value
+                    val fill = when (index) {
+                        toIndex -> phase(LAND - 0.04f, LAND + 0.1f, t)
+                        fromIndex -> 1f - phase(0f, 0.2f, t)
+                        else -> 0f
+                    }
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.label,
+                        tint = lerp(idleTint, tabColor(index), fill),
+                        modifier = Modifier
+                            .size(TAB_ICON_SIZE)
+                            .graphicsLayer {
+                                // Squash on impact, then spring back.
+                                val hit = if (index == toIndex) {
+                                    phase(LAND, 1f, progress.value)
+                                } else {
+                                    0f
+                                }
+                                val squash = sin(hit * PI.toFloat() * 3f) * (1f - hit) * 0.28f
+                                val grow = 1f + 0.12f * fill
+                                scaleX = grow * (1f + squash)
+                                scaleY = grow * (1f - squash)
+                            },
+                    )
+                }
+            }
+        }
+
+        // The droplet and its splash fly above everything.
+        Canvas(Modifier.matchParentSize()) {
+            val t = progress.value
+            if (tabs.isEmpty() || t >= 1f) return@Canvas
+            val step = size.width / tabs.size
+            drawDroplet(
+                t = t,
+                startX = step * (fromIndex + 0.5f),
+                endX = step * (toIndex + 0.5f),
+                from = tabColor(fromIndex),
+                to = tabColor(toIndex),
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawHalftone(cx: Float, color: Color, strength: Float) {
+    if (strength <= 0f) return
+    val cy = size.height / 2f
+    val halfW = 31.dp.toPx()
+    val halfH = 30.dp.toPx()
+    val spacing = 5.2.dp.toPx()
+    for (i in -6..6) {
+        for (j in -5..5) {
+            val dx = i * spacing / halfW
+            val dy = j * spacing / halfH
+            val dist = sqrt(dx * dx + dy * dy)
+            if (dist < 1f) {
+                drawCircle(
+                    color = color,
+                    radius = (1.9f - dist).dp.toPx(),
+                    center = Offset(cx + i * spacing, cy + j * spacing),
+                    alpha = 0.75f * (1f - dist * dist) * strength,
                 )
             }
         }
     }
 }
 
-@Composable
-private fun BottomBarItem(
-    tab: BottomTab,
-    selected: Boolean,
-    glassSpec: AnimationSpec<Float>,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** Overrides the theme's primary/onSurfaceVariant tint — see the glass branch above. */
-    selectedTint: Color? = null,
-    unselectedTint: Color? = null,
-) {
-    // The same spring the indicator rides, so the glyph arriving and the glass
-    // arriving are one movement rather than two that nearly agree.
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.08f else 1f,
-        animationSpec = glassSpec,
-        label = "tabScale",
-    )
-    val haptics = rememberHaptics()
-    val tint by animateColorAsState(
-        targetValue = if (selected) {
-            selectedTint ?: MaterialTheme.colorScheme.primary
-        } else {
-            unselectedTint ?: MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        animationSpec = tween(200),
-        label = "tabTint",
-    )
+private fun DrawScope.drawDroplet(t: Float, startX: Float, endX: Float, from: Color, to: Color) {
+    val cy = size.height / 2f
+    val startY = cy - 8.dp.toPx()
+    val endY = cy - 4.dp.toPx()
+    val peakY = cy - DROP_PEAK.toPx()
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                if (!selected) haptics.play(Haptic.Select)
-                onClick()
-            }
-            .padding(vertical = TAB_VERTICAL_PADDING),
-    ) {
-        Icon(
-            imageVector = tab.icon,
-            contentDescription = tab.label,
-            tint = tint,
-            modifier = Modifier
-                .size(TAB_ICON_SIZE)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                },
-        )
-        Spacer(Modifier.height(TAB_ICON_LABEL_GAP))
-        Text(
-            text = tab.label,
-            style = tabLabelStyle(),
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    // Cubic curve: straight up out of the old icon, straight down into the new one.
+    fun point(s: Float): Offset {
+        val u = 1f - s
+        val x = u * u * u * startX + 3 * u * u * s * startX +
+            3 * u * s * s * endX + s * s * s * endX
+        val y = u * u * u * startY + 3 * u * u * s * peakY +
+            3 * u * s * s * peakY + s * s * s * endY
+        return Offset(x, y)
+    }
+
+    val s = phase(TAKEOFF, LAND, t)
+    val grow = minOf(phase(0f, TAKEOFF + 0.06f, t), 1f - phase(LAND, LAND + 0.06f, t))
+    if (grow > 0f) {
+        val color = lerp(from, to, s)
+        val radius = 6.5.dp.toPx() * grow
+        drawCircle(color, radius, point(s))
+        for (k in 1..7) {
+            val back = s - k * 0.022f
+            if (back <= 0f) break
+            drawCircle(color, radius * (0.85f - k * 0.1f), point(back))
+        }
+    }
+
+    val splash = phase(LAND, LAND + 0.22f, t)
+    if (splash > 0f && splash < 1f) {
+        for (k in 0 until 6) {
+            val angle = PI * (1.12 + k * 0.152)
+            val reach = (12f + 20f * splash).dp.toPx()
+            drawCircle(
+                color = to,
+                radius = 2.2.dp.toPx() * (1f - splash),
+                center = Offset(
+                    endX + (cos(angle) * reach).toFloat(),
+                    cy + (sin(angle) * reach).toFloat() + 10.dp.toPx() * splash * splash,
+                ),
+            )
+        }
     }
 }
