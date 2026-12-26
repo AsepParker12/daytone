@@ -26,6 +26,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -2946,7 +2949,23 @@ private fun BitChordApp(
                             (this as? AppDestination.Route)?.entry?.route is AppRoute.LibraryShowAll
                         val libraryShowAllSwap = (initial.isShowAll() && target == libraryTab) ||
                             (target.isShowAll() && initial == libraryTab)
-                        if (tabSwap || libraryShowAllSwap) {
+                        if (tabSwap && !reducePlayerMotion) {
+                            // daytone tab bounce, like DOJU: the new page
+                            // slides in on an under-damped spring and
+                            // overshoots a touch before settling.
+                            val direction = if (
+                                (target as AppDestination.Tab).index >
+                                (initial as AppDestination.Tab).index
+                            ) 1 else -1
+                            val bounce = spring<IntOffset>(
+                                dampingRatio = 0.78f,
+                                stiffness = 240f,
+                            )
+                            (slideInHorizontally(bounce) { direction * it / 4 } +
+                                fadeIn(tween(160))) togetherWith
+                                (slideOutHorizontally(bounce) { -direction * it / 4 } +
+                                    fadeOut(tween(140)))
+                        } else if (tabSwap || libraryShowAllSwap) {
                             EnterTransition.None togetherWith ExitTransition.None
                         } else {
                             fadeIn(tween(180)) togetherWith fadeOut(tween(180))
