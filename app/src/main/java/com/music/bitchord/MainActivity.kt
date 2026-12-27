@@ -3223,7 +3223,7 @@ private fun BitChordApp(
                                 // The whole device: the one folder that is an offline
                                 // player in its own right, with playlists of its own
                                 // and the directories the files are kept in.
-                                val isDevice = page.browseId == "local:all"
+                                val isDevice = page.browseId == "local:all" || page.browseId == "local:playlists"
                                 val folderSongs = (page.songs as? UiState.Success)?.data.orEmpty()
                                 // Only the Downloads folder has releases behind it: Local
                                 // Music is files this app never asked for, so there is
@@ -3235,7 +3235,7 @@ private fun BitChordApp(
                                     if (isDownloads) Downloads.collectionsAmong(folderSongs) else emptyList()
                                 }
                                 LocalFolder(
-                                    state = localFolderStates.getOrPut(page.browseId) { LocalFolderState() },
+                                    state = localFolderStates.getOrPut(page.browseId) { LocalFolderState().apply { if (page.browseId == "local:playlists") tab = com.music.bitchord.ui.screens.LocalFolderTab.PLAYLISTS } },
                                     sort = folderSortOf(page.browseId),
                                     viewType = folderViewTypeOf(page.browseId),
                                     collections = downloadCollections,
@@ -3272,7 +3272,7 @@ private fun BitChordApp(
                                     },
                                     onDownload = if (isCache) downloadFromCache else null,
                                     onRemoveFromCache = if (isCache) removeFromCache else null,
-                                    tabs = if (isDevice) LocalFolderTab.DEVICE else LocalFolderTab.BASIC,
+                                    tabs = if (page.browseId == "local:playlists") listOf(LocalFolderTab.PLAYLISTS) else if (isDevice) LocalFolderTab.DEVICE else LocalFolderTab.BASIC,
                                     playlists = if (isDevice) offlinePlaylistGroups else emptyList(),
                                     onCreatePlaylist = if (isDevice) ({ creatingOfflinePlaylist = true }) else null,
                                 )
