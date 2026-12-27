@@ -58,18 +58,18 @@ jobs:
     - name: Stage release APK
       run: |
         mkdir -p release
-        cp app/build/outputs/apk/prod/release/*universal*.apk release/daytone-1.0.10.apk
-        cd release && sha256sum daytone-1.0.10.apk > daytone-1.0.10.apk.sha256
+        cp app/build/outputs/apk/prod/release/*universal*.apk release/daytone-1.0.11.apk
+        cd release && sha256sum daytone-1.0.11.apk > daytone-1.0.11.apk.sha256
 
     - name: Publish GitHub Release
       if: github.event_name == 'workflow_dispatch'
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.0.10
-        name: daytone 1.0.10
+        tag_name: v1.0.11
+        name: daytone 1.0.11
         files: |
-          release/daytone-1.0.10.apk
-          release/daytone-1.0.10.apk.sha256
+          release/daytone-1.0.11.apk
+          release/daytone-1.0.11.apk.sha256
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
