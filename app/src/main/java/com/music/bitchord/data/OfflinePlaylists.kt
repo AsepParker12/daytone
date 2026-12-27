@@ -255,9 +255,9 @@ object OfflinePlaylists {
 
     private fun songFrom(obj: JSONObject): Song? {
         fun JSONObject.text(key: String): String? = if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
-        val uri = obj.text("localUri") ?: return null
+        val uri = obj.text("localUri")
         return Song(
-            videoId = obj.text("videoId") ?: uri,
+            videoId = obj.text("videoId") ?: uri ?: return null,
             title = obj.optString("title"),
             artist = obj.optString("artist"),
             thumbnailUrl = obj.text("thumbnailUrl"),
@@ -283,7 +283,7 @@ fun OfflinePlaylist.toGroup(): LocalGroup = LocalGroup(
     browseId = browseId,
     title = title,
     subtitle = "",
-    thumbnailUrl = if (isLiked) null else songs.firstNotNullOfOrNull { it.thumbnailUrl },
+    thumbnailUrl = if (isLiked) null else songs.asReversed().firstNotNullOfOrNull { it.thumbnailUrl },
     type = com.music.bitchord.data.model.BrowseType.PLAYLIST,
     songs = songs,
 )
