@@ -114,6 +114,8 @@ fun LibraryScreen(
      * whole. Left off the page entirely while there are none.
      */
     deviceItems: List<ShelfItem>,
+    /** Playlists kept on this device, shown in the Playlists shelf itself. */
+    localPlaylistItems: List<ShelfItem> = emptyList(),
     /** The big "Library" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
 ) {
@@ -157,7 +159,7 @@ fun LibraryScreen(
             }
             if (!signedIn) {
                 item(key = "shelf:$PLAYLISTS") {
-                    val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
+                    val emptyPlaylists = HomeShelf(PLAYLISTS, localPlaylistItems)
                     PlaylistShelf(
                         shelf = emptyPlaylists,
                         onItemClick = onShelfItemClick,
@@ -189,7 +191,7 @@ fun LibraryScreen(
                     val shelves = state.data.shelves
                     if (shelves.none { it.title == PLAYLISTS }) {
                         item(key = "shelf:$PLAYLISTS") {
-                            val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
+                            val emptyPlaylists = HomeShelf(PLAYLISTS, localPlaylistItems)
                             PlaylistShelf(
                                 shelf = emptyPlaylists,
                                 onItemClick = onShelfItemClick,
@@ -203,7 +205,7 @@ fun LibraryScreen(
                     shelves.forEach { shelf ->
                         item(key = "shelf:${shelf.title}") {
                             if (shelf.title == PLAYLISTS) {
-                                val pinnedFirst = shelf.pinnedFirst(pinnedPlaylists)
+                                val pinnedFirst = shelf.copy(items = localPlaylistItems + shelf.items).pinnedFirst(pinnedPlaylists)
                                 PlaylistShelf(
                                     shelf = pinnedFirst,
                                     onItemClick = onShelfItemClick,
